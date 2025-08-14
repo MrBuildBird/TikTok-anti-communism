@@ -1,7 +1,7 @@
 {
     "gral":{
         "log_level": "INFO",
-        "headless": true,
+        "headless": false,
         "dist_clear": false ,
         "img_scrape_sleep_s": 1
     },
@@ -14,7 +14,7 @@
 
     },
     "tiktok": {
-        "time_ms": 2000,
+        "time_ms": 5000,
         "max_posts": 5
     },
     "instagram": {

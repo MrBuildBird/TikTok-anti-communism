@@ -59,15 +59,27 @@ class Tiktok(BaseScrape):
         
 
     def __handle_response(self, response):
+        # 記錄所有API響應以便調試
+        if '/api/' in response.url:
+            logger.info(f'TikTok API 響應: {response.url}')
         
-        if '/api/post' in response.url:
+        # 重點關注影片列表API
+        if '/api/post/item_list/' in response.url or '/api/user/detail/' in response.url:
             try:
-                response_body = response.body().decode('utf-8')
-                self.raw_data = json.loads(response_body)
+                # 使用text()方法而不是body()
+                response_text = response.text()
+                logger.info(f'找到API響應 - 長度: {len(response_text) if response_text else 0}')
+                
+                if response_text and response_text.strip():
+                    self.raw_data = json.loads(response_text)
+                    logger.info(f'成功解析JSON數據 - 包含鍵: {list(self.raw_data.keys()) if isinstance(self.raw_data, dict) else "非字典類型"}')
+                        
             except json.JSONDecodeError as e:
-                logger.error(f'Tiktok - JSON decoding error: {e}')
+                logger.error(f'Tiktok - JSON解析錯誤: {e}')
+                if response_text:
+                    logger.error(f'響應內容前100字符: {response_text[:100]}')
             except Exception as e:
-                logger.error(f'Tiktok - Error scraping: {e}')
+                logger.error(f'Tiktok - 抓取錯誤: {e}')
         
     def __run(self, playwright: Playwright, username: str) -> None:
         headless = SETTINGS.get('gral', {}).get('headless', True)
